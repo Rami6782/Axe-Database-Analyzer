@@ -1,0 +1,14 @@
+## .NET ##
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+
+## Visual Studio ##
+.vs/
+*.vsix
+
+## NuGet ##
+packages/

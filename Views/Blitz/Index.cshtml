@@ -1,0 +1,173 @@
+
+@{
+    ViewData["Title"] = "Axe Database check Tool Selection";
+    var servers = (List<string>)ViewBag.Servers ?? new List<string>();
+    var defaultServer = servers.Count > 0 ? servers[0] : "";
+}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <i class="bi bi-tools me-2"></i> Axe Database check Tool Selection
+      </div>
+      <div class="card-body">
+        <form asp-action="Execute" method="post" id="executeForm">
+          @Html.AntiForgeryToken()
+
+          <!-- Server: read-only -->
+          <div class="mb-3">
+            <label class="form-label">Server</label>
+            <input type="text" class="form-control" id="serverSelect" name="ServerName" value="@defaultServer" readonly />
+            <div class="form-text">Loaded from the configured connection string.</div>
+          </div>
+
+          <!-- Database: selectable -->
+          <div class="mb-3">
+            <label class="form-label">Database</label>
+            <select name="DatabaseName" class="form-select" id="dbSelect">
+              <option value="master">master</option>
+            </select>
+            <div class="form-text">Choose a database. The list updates from the selected server.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">What do you want to check?</label>
+            <select name="SprocName" class="form-select" required id="sprocSelect">
+              <option value="">-- Select --</option>
+              <option value="sp_Dbhealthcheck">Check DB server Health</option>
+              <option value="sp_AxeLock">Check Deadlocks</option>
+              <option value="sp_AxeIndex">Check Database Indexes</option>
+            </select>
+          </div>
+
+          <style>.sproc-params{display:none}</style>
+          <div class="accordion" id="paramAccordion">
+            <!-- sp_Dbhealthcheck (Blitz-like) -->
+            <div class="accordion-item sproc-params" data-sproc="sp_Dbhealthcheck">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#paramsHealth">Check DB server Health – parameters</button>
+              </h2>
+              <div id="paramsHealth" class="accordion-collapse collapse" data-bs-parent="#paramAccordion">
+                <div class="accordion-body">
+                  <div class="row g-3">
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Show only findings with priority ≤ N (1=critical; higher numbers include informational).">Priority ceiling</label>
+                      <input name="Parameters[IgnorePrioritiesAbove]" type="number" min="1" class="form-control" placeholder="e.g. 50" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="If you maintain a custom skip-list of checks to ignore, enter the server that hosts that table.">Skip-list server</label>
+                      <input name="Parameters[SkipChecksServer]" type="text" class="form-control" placeholder="Optional" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Database name that contains your skip-list table (optional).">Skip-list database</label>
+                      <input name="Parameters[SkipChecksDatabase]" type="text" class="form-control" placeholder="Optional" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Schema that contains your skip-list table (optional).">Skip-list schema</label>
+                      <input name="Parameters[SkipChecksSchema]" type="text" class="form-control" placeholder="Optional" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Table name that stores which findings to skip (optional).">Skip-list table</label>
+                      <input name="Parameters[SkipChecksTable]" type="text" class="form-control" placeholder="Optional" />
+                    </div>
+                  </div>
+                  <div class="form-check form-switch mt-3" data-bs-toggle="tooltip" data-bs-title="When ON, also scans objects inside user databases (heaps, triggers, etc.). Turn OFF to speed up large instances.">
+                    <input class="form-check-input" type="checkbox" name="checkUserDbObjects" id="userDbSwitch">
+                    <label class="form-check-label" for="userDbSwitch">Check user databases (may be slower)</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- sp_AxeLock (BlitzLock-like) -->
+            <div class="accordion-item sproc-params" data-sproc="sp_AxeLock">
+              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#paramsLock">Check Deadlock – parameters</button></h2>
+              <div id="paramsLock" class="accordion-collapse collapse" data-bs-parent="#paramAccordion">
+                <div class="accordion-body">
+                  <div class="row g-3">
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Maximum number of deadlock events to return (older first).">Max events (Top)</label>
+                      <input name="Parameters[Top]" type="number" min="1" step="1" class="form-control" value="500" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Start of the time window to search for deadlocks (UTC-aware per XE/session).">Start date/time</label>
+                      <input name="Parameters[StartDate]" type="datetime-local" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="End of the time window to search for deadlocks.">End date/time</label>
+                      <input name="Parameters[EndDate]" type="datetime-local" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Fully qualified Database.Schema.Table to narrow analysis to a specific object.">Object (DB.Schema.Table)</label>
+                      <input name="Parameters[ObjectName]" type="text" class="form-control" placeholder="Database.Schema.Table" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Filter by stored procedure name only (no schema or DB prefix).">Stored procedure name</label>
+                      <input name="Parameters[StoredProcName]" type="text" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Filter by application name recorded in deadlock XML.">Application name</label>
+                      <input name="Parameters[AppName]" type="text" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Filter by host (client machine) involved in deadlocks.">Host name</label>
+                      <input name="Parameters[HostName]" type="text" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Filter by SQL login involved in deadlocks.">Login name</label>
+                      <input name="Parameters[LoginName]" type="text" class="form-control" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- sp_AxeIndex (BlitzIndex-like) -->
+            <div class="accordion-item sproc-params" data-sproc="sp_AxeIndex">
+              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#paramsIndex">Check Database Indexes – parameters</button></h2>
+              <div id="paramsIndex" class="accordion-collapse collapse" data-bs-parent="#paramAccordion">
+                <div class="accordion-body">
+                  <div class="row g-3">
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Analysis mode: 0=Diagnose (default), 1=Summarize, 2=Index Usage Detail, 3=Missing Index Detail, 4=Diagnose Details.">Mode</label>
+                      <select name="Parameters[Mode]" class="form-select">
+                        <option value="0">0 - Diagnose</option>
+                        <option value="1">1 - Summarize</option>
+                        <option value="2">2 - Index Usage Detail</option>
+                        <option value="3">3 - Missing Index Detail</option>
+                        <option value="4">4 - Diagnose Details</option>
+                      </select>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Schema to analyze (use with TableName to target a single table).">Schema</label>
+                      <input name="Parameters[SchemaName]" type="text" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="Table to analyze (use with Schema to target a single table).">Table</label>
+                      <input name="Parameters[TableName]" type="text" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label" data-bs-toggle="tooltip" data-bs-title="0=None, 1=Suppress low-usage warnings with 0 reads, 2=Only show objects ≥500MB.">Filter</label>
+                      <select name="Parameters[Filter]" class="form-select">
+                        <option value="0">0 - None</option>
+                        <option value="1">1 - Suppress 0-read low usage</option>
+                        <option value="2">2 - Only objects ≥500MB</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary" id="executeBtn">
+              <span class="spinner-border spinner-border-sm me-2 d-none" id="execSpinner" aria-hidden="true"></span>
+              <i class="bi bi-play-fill me-1"></i> Execute
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

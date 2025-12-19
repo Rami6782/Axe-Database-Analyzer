@@ -1,0 +1,10 @@
+
+
+/* Results display refinements */
+.chip { display:inline-flex; align-items:center; gap:.25rem; font-size:.85rem; padding:.15rem .5rem; border:1px solid var(--bs-border-color); border-radius:999px; background:var(--bs-light-bg-subtle); }
+.cmd-preview code { display:inline-block; max-width:100%; overflow:auto; padding:.35rem .5rem; background:var(--bs-light-bg-subtle); border:1px solid var(--bs-border-color); border-radius:.25rem; }
+.table-wrap { max-height: 60vh; }
+.sticky { position: sticky; top: 0; z-index: 2; }
+.search-hit { background-color: #fff3cd; }
+.result-table td, .result-table th { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; max-width: 420px; }
+.result-table caption { caption-side: top; }

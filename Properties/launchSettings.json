@@ -1,0 +1,12 @@
+
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "AxeDbAnalyzer.Web": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "applicationUrl": "https://localhost:7066;http://localhost:5066",
+      "environmentVariables": {"ASPNETCORE_ENVIRONMENT": "Development"}
+    }
+  }
+}
