@@ -15,7 +15,7 @@ namespace AxeDbAnalyzer.Web.Services
         // Whitelisted parameters per procedure (friendly mapping to FRK equivalents)
         private static readonly Dictionary<string, HashSet<string>> AllowedParams = new(StringComparer.OrdinalIgnoreCase)
         {
-            // Health check (FRK sp_Blitz equivalent) – no Top
+            // Health check (FRK sp_Blitz equivalent) â€“ no Top
             ["sp_Dbhealthcheck"] = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
           "Help",
           "CheckUserDatabaseObjects",
@@ -46,7 +46,7 @@ namespace AxeDbAnalyzer.Web.Services
           "VersionCheckMode"
         },
 
-            // Deadlock analysis (your sp_AxeLock – no Top)
+            // Deadlock analysis (your sp_AxeLock â€“ no Top)
             ["sp_AxeLock"] = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
           // NOTE: Top intentionally omitted per your proc signature
           "StartDate",
@@ -184,7 +184,7 @@ namespace AxeDbAnalyzer.Web.Services
         private static string FormatPreviewValue(object? v)
         {
             if (v is null) return "NULL";
-            return v is string s ? $"'{s.Replace("  '", "''")}' " : v.ToString()!;
+            return v is string s ? $"'{s.Replace("'", "''")}'" : v.ToString()!;
         }
 
     }

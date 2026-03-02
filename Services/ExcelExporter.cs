@@ -26,7 +26,7 @@ namespace AxeDbAnalyzer.Web.Services
             var safe = server.Replace("\\", "_").Replace(".", "Localhost");
             var folder = Path.Combine(AppContext.BaseDirectory, root, safe);
             Directory.CreateDirectory(folder);
-            var path = Path.Combine(folder, $"{safe}_{sproc.Replace("sp_ ","")}__{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+            var path = Path.Combine(folder, $"{safe}_{sproc.Replace("sp_", "")}__{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
             if (File.Exists(path)) File.Delete(path);
             using
             var pck = new ExcelPackage(new FileInfo(path));

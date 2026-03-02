@@ -79,7 +79,16 @@ namespace AxeDbAnalyzer.Web.Controllers
         public IActionResult DownloadExcel([FromQuery] string path)
         {
             if (string.IsNullOrWhiteSpace(path)) return BadRequest();
-            var full = System.IO.Path.Combine(AppContext.BaseDirectory, path);
+
+            if (System.IO.Path.IsPathRooted(path)) return BadRequest();
+
+            var exportsRoot = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "Exports"));
+            var full = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, path));
+            var isInsideExports = full.StartsWith(exportsRoot + System.IO.Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                                  full.Equals(exportsRoot, StringComparison.Ordinal);
+
+            if (!isInsideExports) return BadRequest();
+
             if (!System.IO.File.Exists(full)) return NotFound();
             var bytes = System.IO.File.ReadAllBytes(full);
             return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", System.IO.Path.GetFileName(full));
